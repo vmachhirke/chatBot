@@ -1,18 +1,25 @@
 import mongoose, { Schema } from "mongoose";
 
-const chatData = new Schema({
-    userName:{
-        type:String,
-        required: [true, "Name is required"],
-        maxlength: [20 , "Entre the valied name"],
-        minlength: [3 , "name must be garatre than are equal to 3"]
-        
+// ek message ka design
+const messageSchema = new Schema(
+    {
+        role: { type: String, enum: ["user", "model"], required: true },
+        parts: [{ _id: false, text: { type: String, required: true } }]
     },
-    msg:{
-        type:String,
-        trim:true,
-       
-    }
+    { _id: false }
+);
+
+// ek user ki poori chat ka design
+const chatData = new Schema({
+    userName: {
+        type: String,
+        required: [true, "Name is required"],
+        minlength: [3, "Name must be at least 3 characters"],
+        maxlength: [20, "Name must be at most 20 characters"],
+        unique: true
+    },
+    history: { type: [messageSchema], default: [] }
 });
-const Chat = mongoose.model("chats" ,chatData)
+
+const Chat = mongoose.model("chats", chatData);
 export default Chat;
